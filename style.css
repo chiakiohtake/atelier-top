@@ -116,12 +116,13 @@ body {
 }
 
 /* ---------- 引出線 ---------- */
+/* 重ね順（下から）: アトリエイラスト(.art z1) → 引出線(z2) → リンクボタン(z3) */
 .leaders {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  z-index: 6;
+  z-index: 2;
   pointer-events: none;
 }
 
@@ -129,7 +130,7 @@ body {
 .menus {
   position: absolute;
   inset: 0;
-  z-index: 7;
+  z-index: 3;
   pointer-events: none;
 }
 
@@ -189,20 +190,22 @@ body {
   height: 100%;
 }
 
-/* 虫眼鏡のON/OFFボタン */
+/* 虫眼鏡のON/OFFボタン（右上。将来は手描きボタン素材に差し替え予定） */
 .magnifier-toggle {
   position: absolute;
-  right: 10px;
-  bottom: 10px;
+  right: 12px;
+  top: 10px;
   z-index: 11;
-  padding: 6px 12px;
+  padding: 6px 14px;
   border: 2px solid #7a5230;
-  border-radius: 999px;
+  /* 手描き風の少し不揃いな楕円 */
+  border-radius: 58% 42% 55% 45% / 48% 55% 45% 52%;
   background: rgba(255, 250, 240, 0.92);
   color: #7a5230;
   font-size: 13px;
   font-family: inherit;
   cursor: pointer;
+  transform: rotate(-1deg);
   -webkit-tap-highlight-color: transparent;
 }
 .magnifier-toggle[aria-pressed="false"] {
@@ -226,7 +229,8 @@ body {
     justify-content: center;
     column-gap: min(var(--mobile-btn-gap, 52px), 6vw);
     row-gap: 4px;
-    padding: 10px 0 44px;
+    /* 上は虫眼鏡ボタンの分だけ空ける */
+    padding: 48px 0 12px;
     overflow: hidden;
   }
 
@@ -256,6 +260,7 @@ body {
 
   .menu-btn {
     position: relative;
+    z-index: 3;
     left: auto;
     top: auto;
     /* 画面幅に対する割合（config.js の mobileButtonWidthRatio） */

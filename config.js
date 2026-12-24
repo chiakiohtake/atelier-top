@@ -112,7 +112,7 @@ window.ATELIER_CONFIG = {
 
   // 虫眼鏡
   magnifier: {
-    defaultOn: true,    // 虫眼鏡の初期状態（画面右下のボタンで切り替え可能）
+    defaultOn: false,   // 虫眼鏡の初期状態（画面右上のボタンで切り替え可能）
     zoom: 2.5,          // 拡大率
     sizeRatio: 0.36,    // レンズ直径 = 画面幅 × この割合
     minSize: 170,       // レンズ直径の下限(px)
