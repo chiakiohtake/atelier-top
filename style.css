@@ -1,0 +1,251 @@
+/* アトリエ トップページ レイアウト
+   パソコン: キャンバス(3300x2150)の比率のまま画面に収め、
+             ボタンは素材に描かれた位置(左右3つずつ)に配置。
+   スマホ  : ボタン上段3つ / イラスト / ボタン下段3つ。
+   ボタンの位置・大きさは config.js の値から main.js が
+   CSS変数(--x --y --w --ar)として渡します。 */
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background: #fffaf0; /* top-back-day.webp と同じ淡いクリーム色 */
+}
+
+body {
+  min-height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-x: hidden;
+}
+
+/* ---------- シーン全体 ---------- */
+.scene {
+  position: relative;
+  width: min(100vw, calc(100dvh * 3300 / 2150));
+  aspect-ratio: 3300 / 2150;
+  flex: none;
+}
+
+/* ---------- イラストのレイヤー ---------- */
+.art {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+}
+
+.layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* コマ素材の一部を円形マスクで隠す
+   - ロウソクの炎: 夜以外は隠す
+   - 時計の短針: コマAに描かれているが、切り抜いた針を別に回すため常に隠す */
+.scene[data-night="false"] .layer[data-motion="b"] {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--flame-x, 65.97%) var(--flame-y, 24.3%),
+    transparent var(--flame-r0, 1.6%),
+    #000 var(--flame-r1, 1.85%)
+  );
+  mask-image: radial-gradient(
+    circle at var(--flame-x, 65.97%) var(--flame-y, 24.3%),
+    transparent var(--flame-r0, 1.6%),
+    #000 var(--flame-r1, 1.85%)
+  );
+}
+.scene[data-night="true"] .layer[data-motion="a"] {
+  -webkit-mask-image: radial-gradient(
+    circle at var(--clock-mask-x, 49.3%) var(--clock-mask-y, 15.86%),
+    transparent var(--clock-mask-r0, 1.3%),
+    #000 var(--clock-mask-r1, 1.55%)
+  );
+  mask-image: radial-gradient(
+    circle at var(--clock-mask-x, 49.3%) var(--clock-mask-y, 15.86%),
+    transparent var(--clock-mask-r0, 1.3%),
+    #000 var(--clock-mask-r1, 1.55%)
+  );
+}
+.scene[data-night="false"] .layer[data-motion="a"] {
+  -webkit-mask-image:
+    radial-gradient(
+      circle at var(--flame-x, 65.97%) var(--flame-y, 24.3%),
+      transparent var(--flame-r0, 1.6%),
+      #000 var(--flame-r1, 1.85%)
+    ),
+    radial-gradient(
+      circle at var(--clock-mask-x, 49.3%) var(--clock-mask-y, 15.86%),
+      transparent var(--clock-mask-r0, 1.3%),
+      #000 var(--clock-mask-r1, 1.55%)
+    );
+  -webkit-mask-composite: source-in;
+  mask-image:
+    radial-gradient(
+      circle at var(--flame-x, 65.97%) var(--flame-y, 24.3%),
+      transparent var(--flame-r0, 1.6%),
+      #000 var(--flame-r1, 1.85%)
+    ),
+    radial-gradient(
+      circle at var(--clock-mask-x, 49.3%) var(--clock-mask-y, 15.86%),
+      transparent var(--clock-mask-r0, 1.3%),
+      #000 var(--clock-mask-r1, 1.55%)
+    );
+  mask-composite: intersect;
+}
+
+/* 時計の短針（切り抜き素材を文字盤の中心で回す。長針は元絵で12時固定） */
+.layer-clock-hand {
+  transform-origin: var(--clock-origin-x, 48.97%) var(--clock-origin-y, 16.05%);
+  transform: rotate(var(--clock-angle, 0deg));
+}
+
+/* ---------- 時間帯 ---------- */
+/* 室内の明るさは調整しない（イラストがうっすら透過していて、
+   背景色が反映されるため） */
+/* 照明は夜だけ */
+.scene:not([data-period="night"]) .layer-light {
+  display: none;
+}
+
+/* ---------- 引出線 ---------- */
+.leaders {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* ---------- メニューボタン ---------- */
+.menus {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.menu-btn {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--w);
+  aspect-ratio: var(--ar);
+  display: block;
+  pointer-events: auto;
+  background-repeat: no-repeat;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+
+.menu-btn:focus-visible {
+  outline: 2px dashed #7a5230;
+  outline-offset: 3px;
+  border-radius: 50%;
+}
+
+/* ホバーはマウス環境のみ（スマホでホバー状態が残らないように） */
+@media (hover: hover) and (pointer: fine) {
+  .menu-btn:hover {
+    transform: scale(1.05) rotate(-1deg);
+  }
+}
+
+.menu-btn:active {
+  transform: scale(0.97);
+}
+
+/* ---------- 虫眼鏡 ---------- */
+.magnifier {
+  position: absolute;
+  z-index: 10;
+  border-radius: 50%;
+  border: 3px solid #7a5230;
+  background: #fffaf0;
+  box-shadow: 0 4px 14px rgba(90, 60, 30, 0.25);
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.magnifier-inner {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: hidden;
+}
+
+.magnifier-inner .layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- スマートフォン ---------- */
+@media (max-width: 720px) {
+  body {
+    align-items: flex-start;
+  }
+
+  .scene {
+    width: 100vw;
+    aspect-ratio: auto;
+    display: grid;
+    /* 両端は余白、中央にボタン3つを寄せて配置（イラスト幅の中に収める） */
+    grid-template-columns: 1fr auto auto auto 1fr;
+    grid-template-rows: auto auto auto;
+    column-gap: var(--mobile-btn-gap, 8px);
+    row-gap: 4px;
+    padding: 10px 0;
+  }
+
+  .art {
+    position: relative;
+    inset: auto;
+    grid-row: 2;
+    grid-column: 1 / -1;
+    width: 100%;
+    /* 左右の余白を切り取った範囲の比率（config.js の mobileCropWidth） */
+    aspect-ratio: var(--crop-aspect, 2110 / 2150);
+    overflow: hidden;
+  }
+
+  /* レイヤーを拡大してずらし、建物が横幅いっぱいに来るようにする */
+  .art .layer,
+  .magnifier-inner .layer {
+    width: calc(100% * var(--crop-scale, 1.564));
+    left: var(--crop-offset, -28.4%);
+    right: auto;
+  }
+
+  /* navを消して、ボタン自体をグリッドの子にする */
+  .menus {
+    display: contents;
+  }
+
+  .menu-btn {
+    position: relative;
+    left: auto;
+    top: auto;
+    /* 画面幅に対する割合（config.js の mobileButtonWidthRatio） */
+    width: calc(100vw * var(--mobile-btn-ratio, 0.185));
+    justify-self: center;
+    align-self: center;
+  }
+
+  /* ボタンをイラストに少し近づける */
+  .menu-btn.row-top {
+    margin-bottom: calc(-1 * var(--mobile-art-overlap, 16px));
+  }
+  .menu-btn.row-bottom {
+    margin-top: calc(-1 * var(--mobile-art-overlap, 16px));
+  }
+}

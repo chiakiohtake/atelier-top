@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>アトリエ</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!--
+    アトリエ トップページ（STUDIO埋め込み用）
+    レイヤー順（背面→前面）:
+      背景 / 天候 / 基本イラスト / 人物 / 時計・照明 / 引出線 / メニューボタン / 虫眼鏡
+    第1段階では 背景・基本イラスト・人物(静止)・引出線・ボタン まで実装。
+  -->
+  <main class="scene" id="scene">
+    <div class="art" id="art">
+      <img class="layer layer-background" id="layer-background" alt="">
+      <img class="layer layer-weather" id="layer-weather" alt="" hidden>
+      <img class="layer" id="layer-base" data-kind="base" alt="アトリエのイラスト">
+      <img class="layer" id="layer-motion-a" data-motion="a" alt="">
+      <img class="layer" id="layer-motion-b" data-motion="b" alt="" hidden>
+      <img class="layer layer-light" id="layer-light" alt="">
+      <img class="layer layer-clock-hand" id="layer-clock-hand" alt="">
+    </div>
+    <svg class="leaders" id="leaders" aria-hidden="true"></svg>
+    <nav class="menus" id="menus" aria-label="メニュー"></nav>
+    <div class="magnifier" id="magnifier" hidden aria-hidden="true">
+      <div class="magnifier-inner" id="magnifier-inner"></div>
+    </div>
+  </main>
+
+  <script src="config.js"></script>
+  <script src="main.js"></script>
+</body>
+</html>
