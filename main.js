@@ -73,10 +73,9 @@
     a.style.setProperty("--w", (s.width / canvas.width * 100) + "%");
     a.style.setProperty("--ar", s.width + " / " + s.height);
 
-    // スマホ配置: 上段/下段の何番目か（CSSのグリッドで使う。
-    // 両端は余白の列なので、ボタンは2〜4列目に入る）
+    // スマホ配置: 上段/下段の何番目か（CSSのグリッドで使う）
     a.style.gridRow = menu.mobileRow === "top" ? "1" : "3";
-    a.style.gridColumn = String(menu.mobileOrder + 1);
+    a.style.gridColumn = String(menu.mobileOrder);
 
     menusEl.appendChild(a);
     return { menu: menu, el: a };
@@ -421,6 +420,19 @@
   }
 
   // ---- 虫眼鏡 ----
+  var magnifierOn = config.magnifier.defaultOn !== false;
+  var magnifierToggle = document.getElementById("magnifier-toggle");
+  function updateMagnifierToggle() {
+    magnifierToggle.setAttribute("aria-pressed", magnifierOn ? "true" : "false");
+    magnifierToggle.textContent = magnifierOn ? "虫眼鏡 ON" : "虫眼鏡 OFF";
+    if (!magnifierOn) hideMagnifier();
+  }
+  magnifierToggle.addEventListener("click", function () {
+    magnifierOn = !magnifierOn;
+    updateMagnifierToggle();
+  });
+  updateMagnifierToggle();
+
   function lensSize() {
     var sceneWidth = scene.getBoundingClientRect().width;
     return Math.min(
@@ -431,6 +443,7 @@
 
   // レンズ中心をシーン内座標(cx, cy)に置き、中身を正確に対応させる
   function showMagnifier(cx, cy) {
+    if (!magnifierOn) return;
     var sceneRect = scene.getBoundingClientRect();
     var artRect = art.getBoundingClientRect();
     var size = lensSize();
@@ -487,7 +500,7 @@
   // 指の上側に表示される。すぐ動かした場合は通常のスクロールになる。
   var touchState = null;
   art.addEventListener("touchstart", function (e) {
-    if (e.touches.length !== 1) return;
+    if (!magnifierOn || e.touches.length !== 1) return;
     var t = e.touches[0];
     touchState = { x: t.clientX, y: t.clientY, active: false, timer: null };
     touchState.timer = setTimeout(function () {
