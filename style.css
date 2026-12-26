@@ -18,13 +18,13 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow-x: hidden;
+  overflow: hidden;
 }
 
 /* ---------- シーン全体 ---------- */
 .scene {
   position: relative;
-  width: min(100vw, calc(100dvh * 3300 / 2150));
+  width: min(100vw, calc((100dvh - 2px) * 3300 / 2150));
   aspect-ratio: 3300 / 2150;
   flex: none;
 }
@@ -216,6 +216,8 @@ body {
 @media (max-width: 720px) {
   body {
     align-items: flex-start;
+    overflow-x: hidden;
+    overflow-y: visible;
   }
 
   .scene {
